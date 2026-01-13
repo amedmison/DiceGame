@@ -406,7 +406,7 @@
         case 'waiting2':
           html = '<p style="text-align: center; font-size: 18px;">Please wait to be assigned your lucky numbers.</p>';
           html += '<div class="spinner"></div>';
-          setTimeout(() => { gameState.currentScreen = 'lucky_numbers'; render(); }, 6000);
+          setTimeout(() => { gameState.currentScreen = 'lucky_numbers'; render(); }, 3000);
           break;
 
         case 'lucky_numbers':
@@ -532,15 +532,6 @@
             html += '<div class="result-message result-lose"><p>You lost, and Player B won the $10 Visa gift card.</p><p>Better luck next time!</p></div>';
           }
           break;
-
-        case 'show_data':
-          html = '<h2>Experiment Data</h2>';
-          html += '<pre style="background: #f5f5f5; padding: 20px; border-radius: 5px; overflow-x: auto;">';
-          html += JSON.stringify(gameState.allData, null, 2);
-          html += '</pre>';
-          html += '<p style="text-align: center; margin-top: 20px;">Copy this data for your analysis.</p>';
-          break;
-      }
 
       app.innerHTML = html;
     }
