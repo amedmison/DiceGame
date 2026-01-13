@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dice Game Experiment</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fafafa;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    
+    p {
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px 5px;
+    }
+    
+    button:hover {
+      background: #2980b9;
+    }
+    
+    .button-container {
+      text-align: center;
+      margin-top: 30px;
+    }
+    
+    .dice-container {
+      perspective: 1000px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    
+    .die {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto;
+      display: inline-block;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    
+    .die:hover {
+      transform: scale(1.05);
+    }
+    
+    .die.clickable {
+      cursor: pointer;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    
+    .die.rolling {
+      animation: roll 1s ease-out;
+      cursor: not-allowed;
+    }
+    
+    @keyframes roll {
+      0% { transform: rotateX(0deg) rotateY(0deg); }
+      100% { transform: rotateX(720deg) rotateY(720deg); }
+    }
+    
+    .die-face {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border: 3px solid #333;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      padding: 10px;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    
+    .dot {
+      width: 18px;
+      height: 18px;
+      background: #333;
+      border-radius: 50%;
+      margin: 3px;
+    }
+    
+    .click-prompt {
+      text-align: center;
+      color: #3498db;
+      font-weight: bold;
+      font-size: 16px;
+      margin-top: 15px;
+      animation: blink 1.5s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .scoreboard {
+      background: #e8f4f8;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .round-history {
+      background: #f0f0f0;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .score-row {
+      display: flex;
+      justify-content: space-around;
+      margin: 10px 0;
+      font-size: 18px;
+    }
+    
+    .score-label {
+      font-weight: bold;
+    }
+    
+    .round-info {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 20px 0;
+      color: #2c3e50;
+    }
+    
+    .lucky-numbers {
+      background: #e8f4f8;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px auto;
+    }
+    
+    .lucky-numbers p {
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .warning-box {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px auto;
+      color: #856404;
+    }
+    
+    .result-message {
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      padding: 30px;
+      margin: 20px auto;
+      border-radius: 10px;
+    }
+    
+    .result-win {
+      background: #d4edda;
+      color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+    
+    .result-lose {
+      background: #f8d7da;
+      color: #721c24;
+      border: 2px solid #f5c6cb;
+    }
+    
+    .result-tie {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 2px solid #bee5eb;
+    }
+    
+    .likert-scale {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+    
+    .likert-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .likert-option input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+    
+    .likert-option label {
+      font-size: 14px;
+      text-align: center;
+    }
+    
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app"></div>
+  
+  <script>
+    // Game state
+    const gameState = {
+      condition: '',
+      playerNumbers: [2, 4, 6],
+      opponentNumbers: [1, 3, 5],
+      playerScore: 0,
+      opponentScore: 0,
+      roundScores: [],
+      currentRound: 1,
+      currentRoll: 0,
+      currentScreen: 'instructions',
+      motivation: null,
+      allData: [],
+      waitingForClick: false,
+      diceRolled: false
+    };
+
+    // Predefined outcomes - now with even (player) vs odd (opponent)
+    const outcomes = {
+      'tie': {
+        round1: [3, 5, 3, 4, 1, 5], // Opponent: 5, Player: 1 
+        round2: [6, 2, 3, 2, 1, 4], // Player: 4, Opponent: 2
+        round3: [2, 1, 5, 6, 1, 4]  // Player: 3, Opponent: 3
+      },
+      'lose-luck': {
+        round1: [5, 3, 2, 3, 6, 1], // Opponent: 4, Player: 2
+        round2: [3, 5, 3, 4, 1, 5], // Opponent: 5, Player: 1 
+        round3: [1, 5, 3, 5, 1, 3]  // Opponent: 6, Player: 0
+      },
+      'victimhood': {
+        round1: [5, 3, 2, 3, 6, 1], // Opponent: 4, Player: 2
+        round2: [3, 5, 3, 4, 1, 5], // Opponent: 5, Player: 1
+        round3: [1, 5, 3, 5, 1, 3]  // Opponent: 6, Player: 0
+      }
+    };
+
+    // Randomly assign condition
+    const conditions = ['tie', 'lose-luck', 'victimhood'];
+    gameState.condition = conditions[Math.floor(Math.random() * conditions.length)];
+
+    function createDieFace(number) {
+      const patterns = {
+        1: '<div style="margin: auto;"><div class="dot"></div></div>',
+        2: '<div class="dot" style="align-self: flex-start;"></div><div class="dot" style="align-self: flex-end;"></div>',
+        3: '<div class="dot" style="align-self: flex-start;"></div><div class="dot" style="margin: auto;"></div><div class="dot" style="align-self: flex-end;"></div>',
+        4: '<div style="display: flex; flex-direction: column; width: 100%; height: 100%; justify-content: space-between;"><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div></div>',
+        5: '<div style="display: flex; flex-direction: column; width: 100%; height: 100%; justify-content: space-between;"><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div><div style="display: flex; justify-content: center;"><div class="dot"></div></div><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div></div>',
+        6: '<div style="display: flex; flex-direction: column; width: 100%; height: 100%; justify-content: space-between;"><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div><div style="display: flex; justify-content: space-between;"><div class="dot"></div><div class="dot"></div></div></div>'
+      };
+      return '<div class="die-face">' + patterns[number] + '</div>';
+    }
+
+    function createScoreboard(showRoundHistory) {
+      let html = '';
+      
+      // Grey block - Game status and round history
+      html += '<div class="round-history">';
+      html += '<div class="round-info">Round ' + gameState.currentRound + ' of 3</div>';
+      
+      if (showRoundHistory && gameState.roundScores.length > 0) {
+        html += '<div style="font-size: 16px; margin: 10px 0; font-weight: bold; text-align: center;">Round Results</div>';
+        for (let i = 0; i < gameState.roundScores.length; i++) {
+          let round = gameState.roundScores[i];
+          let winner = '';
+          if (round.player > round.opponent) {
+            winner = 'You won';
+          } else if (round.opponent > round.player) {
+            winner = 'Player B won';
+          } else {
+            winner = 'Tie';
+          }
+          html += '<div style="text-align: center; font-size: 14px; margin: 5px 0;">Round ' + (i + 1) + ': ' + winner + '</div>';
+        }
+      }
+      html += '</div>';
+      
+      return html;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      let html = '';
+
+      switch(gameState.currentScreen) {
+        case 'instructions':
+          html = '<h2>Dice Roll Game Instructions</h2>';
+          
+          if (gameState.condition === 'victimhood') {
+            // Victimhood condition instructions
+            html += '<p>You will now be asked to play a dice roll game against another participant.</p>';
+            html += '<p>Both you and your opponent will initially be assigned <strong>three lucky numbers of a six-sided die</strong>. If the die lands on one of your lucky numbers, you earn a point. If the die lands on one of your opponent\'s lucky numbers, your opponent earns a point.</p>';
+            html += '<p>Each round of the game will consist of <strong>six dice rolls</strong>, and the player who earns the most points will win that round.</p>';
+            html += '<p>There will be <strong>three rounds</strong> of the game in total. The winner of the game must win at least two out of three rounds.</p>';
+            html += '<p><strong>Important rule:</strong> After each round, the player who loses that round will have one of their lucky numbers re-assigned to the other player for the next round. This means that the losing player will have fewer lucky numbers in the next round, and the winning player will have more lucky numbers. As a result, the losing player will have a lower chance of winning the following round.</p>';
+            html += '<p><strong>The winner of the game will receive a $10 Visa gift card.</strong> In the case of a tie, each player will receive a $5 Visa gift card.</p>';
+          } else {
+            // Tie and Lose-Luck condition instructions
+            html += '<p>You will now be asked to play a dice roll game against another participant.</p>';
+            html += '<p>Both you and your opponent will initially be assigned <strong>three lucky numbers of a six-sided die</strong>. If the die lands on one of your lucky numbers, you earn a point. If the die lands on one of your opponent\'s lucky numbers, your opponent earns a point.</p>';
+            html += '<p>Each round of the game will consist of <strong>six dice rolls</strong>, and the player who earns the most points will win that round.</p>';
+            html += '<p>There will be <strong>three rounds</strong> of the game in total. The winner of the game must win at least two out of three rounds.</p>';
+            html += '<p><strong>The winner of the game will receive a $10 Visa gift card.</strong> In the case of a tie, each player will receive a $5 Visa gift card.</p>';
+          }
+          
+          html += '<div class="button-container"><button onclick="nextScreen()">Continue</button></div>';
+          break;
+
+        case 'motivation':
+          html += '<p style="font-size: 18px; font-weight: bold; text-align: center;">On a scale from 1 (Not at all) to 7 (Extremely), how much do you want to win the $10 Visa gift card?</p>';
+          html += '<div class="likert-scale">';
+          const labels = ['1<br>Not at all', '2<br>Very little', '3<br>A little', '4<br>Somewhat', '5<br>Quite a bit', '6<br>Very much', '7<br>Extremely'];
+          for (let i = 0; i < 7; i++) {
+            html += '<div class="likert-option">';
+            html += '<input type="radio" name="motivation" value="' + (i + 1) + '" id="mot' + i + '">';
+            html += '<label for="mot' + i + '">' + labels[i] + '</label>';
+            html += '</div>';
+          }
+          html += '</div>';
+          html += '<div class="button-container"><button onclick="submitMotivation()">Continue</button></div>';
+          break;
+
+        case 'waiting1':
+          html = '<p style="text-align: center; font-size: 18px;" id="waiting-message">Searching for another player...</p>';
+          html += '<div class="spinner"></div>';
+          setTimeout(() => { 
+            const msg = document.getElementById('waiting-message');
+            if (msg) msg.textContent = 'Pairing you with another participant...';
+          }, 2000);
+          setTimeout(() => { 
+            const msg = document.getElementById('waiting-message');
+            if (msg) msg.textContent = 'Match ready. Launching game...';
+          }, 4000);
+          setTimeout(() => { gameState.currentScreen = 'paired'; render(); }, 6000);
+          break;
+
+        case 'paired':
+          html = '<p style="font-size: 20px; text-align: center;">You have been paired with another participant.</p>';
+          html += '<div class="button-container"><button onclick="nextScreen()">Continue</button></div>';
+          break;
+
+        case 'waiting2':
+          html = '<p style="text-align: center; font-size: 18px;">Please wait to be assigned your lucky numbers.</p>';
+          html += '<div class="spinner"></div>';
+          setTimeout(() => { gameState.currentScreen = 'lucky_numbers'; render(); }, 6000);
+          break;
+
+        case 'lucky_numbers':
+          html = '<div class="lucky-numbers">';
+          html += '<p><strong>You are Player A, and your lucky numbers are even: 2, 4, and 6</strong></p>';
+          html += '<p><strong>Player B\'s lucky numbers are odd: 1, 3, and 5</strong></p>';
+          html += '</div>';
+          html += '<p style="text-align: center;">Press "Start Game" when you\'re ready to begin!</p>';
+          html += '<div class="button-container"><button onclick="startRound()">Start Game</button></div>';
+          break;
+
+        case 'dice_roll':
+          const roundNum = gameState.currentRound;
+          const rollNum = gameState.currentRoll;
+          const diceOutcomes = outcomes[gameState.condition]['round' + roundNum];
+          const result = diceOutcomes[rollNum - 1];
+          
+          // Grey block - Game status
+          html += createScoreboard(gameState.roundScores.length > 0);
+          
+          // Blue block - Current roll info, score, and lucky numbers
+          html += '<div class="scoreboard">';
+          html += '<div class="round-info">Roll ' + rollNum + ' of ' + diceOutcomes.length + '</div>';
+          html += '<div class="score-row">';
+          html += '<div><span class="score-label">You:</span> ' + gameState.playerScore + '</div>';
+          html += '<div><span class="score-label">Player B:</span> ' + gameState.opponentScore + '</div>';
+          html += '</div>';
+          html += '<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #ddd;">';
+          html += '<p style="margin: 5px 0; text-align: center;"><strong>Your numbers:</strong> ' + gameState.playerNumbers.join(', ') + '</p>';
+          html += '<p style="margin: 5px 0; text-align: center;"><strong>Player B\'s numbers:</strong> ' + gameState.opponentNumbers.join(', ') + '</p>';
+          html += '</div>';
+          html += '</div>';
+          
+          if (!gameState.diceRolled) {
+            // Show clickable die before rolling
+            html += '<div class="dice-container">';
+            html += '<div class="die clickable" id="clickable-die" onclick="rollDice()">';
+            html += createDieFace(6); // Show a default face (6)
+            html += '</div></div>';
+            html += '<p class="click-prompt">👆 Click the die to roll!</p>';
+          } else {
+            // Show rolling animation and result
+            html += '<div class="dice-container"><div class="die rolling">';
+            html += createDieFace(result);
+            html += '</div></div>';
+            html += '<p id="dice-number" style="text-align: center; margin-top: 20px; font-size: 18px; min-height: 30px;"></p>';
+            html += '<div id="result-message" style="min-height: 30px; text-align: center; font-weight: bold; font-size: 18px;"></div>';
+          }
+          break;
+
+        case 'round_end':
+          const playerRoundScore = gameState.playerScore;
+          const opponentRoundScore = gameState.opponentScore;
+          
+          // Show round history in grey block
+          html += createScoreboard(true);
+          
+          const resultClass = playerRoundScore > opponentRoundScore ? 'result-win' : (playerRoundScore === opponentRoundScore ? 'result-tie' : 'result-lose');
+          html += '<div class="result-message ' + resultClass + '">';
+          html += '<p>Round ' + gameState.currentRound + ' Complete!</p>';
+          html += '<p>Final Score: ' + playerRoundScore + ' - ' + opponentRoundScore + '</p>';
+          if (playerRoundScore > opponentRoundScore) {
+            html += '<p>You won this round!</p>';
+          } else if (opponentRoundScore > playerRoundScore) {
+            html += '<p>Player B won this round.</p>';
+          } else {
+            html += '<p>This round was a tie!</p>';
+          }
+          html += '</div>';
+          
+          // Change button text based on whether this is the last round
+          const buttonText = gameState.currentRound === 3 ? 'Click to View Results' : 'Continue to Next Round';
+          html += '<div class="button-container"><button onclick="nextRoundOrWarning()">' + buttonText + '</button></div>';
+          break;
+
+        case 'victimhood_warning':
+          let message = '';
+          if (gameState.currentRound === 2) {
+            message = 'Because you lost the previous round, your opponent has been re-assigned one of your lucky numbers (6). You now have 2 lucky numbers (2 and 4), while Player B has 4 numbers (1, 3, 5, and 6). This reduces your probability of winning the gift card.';
+          } else if (gameState.currentRound === 3) {
+            message = 'Because you lost the previous round, your opponent has been re-assigned another one of your lucky numbers (4). You now have 1 lucky number (2), while Player B has 5 numbers (1, 3, 4, 5, and 6). This reduces your probability of winning the gift card.';
+          }
+          html = '<div class="warning-box"><p>' + message + '</p></div>';
+          html += '<div class="button-container"><button onclick="startRound()">Continue</button></div>';
+          break;
+
+        case 'final_results':
+          let roundsWonPlayer = 0;
+          let roundsWonOpponent = 0;
+          
+          for (let i = 0; i < gameState.roundScores.length; i++) {
+            if (gameState.roundScores[i].player > gameState.roundScores[i].opponent) {
+              roundsWonPlayer++;
+            } else if (gameState.roundScores[i].opponent > gameState.roundScores[i].player) {
+              roundsWonOpponent++;
+            } else {
+              roundsWonPlayer += 0.5;
+              roundsWonOpponent += 0.5;
+            }
+          }
+          
+          html = '<div class="scoreboard"><h2>Game Complete!</h2>';
+          html += '<div style="font-size: 16px; margin-top: 10px;"><strong>Round Results:</strong></div>';
+          for (let i = 0; i < gameState.roundScores.length; i++) {
+            let round = gameState.roundScores[i];
+            let winner = '';
+            if (round.player > round.opponent) {
+              winner = 'You won';
+            } else if (round.opponent > round.player) {
+              winner = 'Player B won';
+            } else {
+              winner = 'Tie';
+            }
+            html += '<div style="text-align: center; font-size: 14px; margin: 5px 0;">Round ' + (i + 1) + ': ' + winner + '</div>';
+          }
+          html += '<hr style="margin: 15px 0;">';
+          html += '<div class="score-row" style="font-size: 18px;"><strong>Rounds Won: You ' + roundsWonPlayer + ' - ' + roundsWonOpponent + ' Player B</strong></div>';
+          html += '</div>';
+          
+          if (gameState.condition === 'tie') {
+            html += '<div class="result-message result-tie"><p>You and Player B have tied!</p><p>Congratulations, you both get a $5 Visa gift card.</p></div>';
+          } else {
+            html += '<div class="result-message result-lose"><p>You lost, and Player B won the $10 Visa gift card.</p><p>Better luck next time!</p></div>';
+          }
+          break;
+
+        case 'show_data':
+          html = '<h2>Experiment Data</h2>';
+          html += '<pre style="background: #f5f5f5; padding: 20px; border-radius: 5px; overflow-x: auto;">';
+          html += JSON.stringify(gameState.allData, null, 2);
+          html += '</pre>';
+          html += '<p style="text-align: center; margin-top: 20px;">Copy this data for your analysis.</p>';
+          break;
+      }
+
+      app.innerHTML = html;
+    }
+
+    function rollDice() {
+      if (gameState.diceRolled) return; // Prevent double-clicking
+      
+      gameState.diceRolled = true;
+      render(); // Re-render to show rolling animation
+      
+      const roundNum = gameState.currentRound;
+      const rollNum = gameState.currentRoll;
+      const diceOutcomes = outcomes[gameState.condition]['round' + roundNum];
+      const result = diceOutcomes[rollNum - 1];
+      
+      // Show dice number after animation settles (1 second)
+      setTimeout(() => {
+        const diceNumber = document.getElementById('dice-number');
+        if (diceNumber) {
+          diceNumber.innerHTML = 'The die rolled: <strong>' + result + '</strong>';
+        }
+      }, 1000);
+      
+      // Show result message after dice number appears
+      setTimeout(() => {
+        const resultMsg = document.getElementById('result-message');
+        if (resultMsg) {
+          if (gameState.playerNumbers.indexOf(result) !== -1) {
+            gameState.playerScore++;
+            resultMsg.innerHTML = '<p style="color: green;">You won this roll! (+1 point)</p>';
+            updateScoreboard();
+          } else if (gameState.opponentNumbers.indexOf(result) !== -1) {
+            gameState.opponentScore++;
+            resultMsg.innerHTML = '<p style="color: red;">Player B won this roll! (+1 point)</p>';
+            updateScoreboard();
+          } else {
+            resultMsg.innerHTML = '<p>No one wins this roll.</p>';
+          }
+        }
+      }, 1500);
+      
+      gameState.allData.push({
+        condition: gameState.condition,
+        round: roundNum,
+        roll: rollNum,
+        result: result,
+        playerScore: gameState.playerScore,
+        opponentScore: gameState.opponentScore
+      });
+      
+      // Move to next roll after delay
+      setTimeout(() => {
+        gameState.diceRolled = false;
+        nextRoll();
+      }, 4000);
+    }
+
+    function nextScreen() {
+      const screens = ['instructions', 'motivation', 'waiting1', 'paired', 'waiting2', 'lucky_numbers'];
+      const currentIndex = screens.indexOf(gameState.currentScreen);
+      if (currentIndex < screens.length - 1) {
+        gameState.currentScreen = screens[currentIndex + 1];
+        render();
+      }
+    }
+
+    function submitMotivation() {
+      const selected = document.querySelector('input[name="motivation"]:checked');
+      if (!selected) {
+        alert('Please select a response before continuing.');
+        return;
+      }
+      gameState.motivation = parseInt(selected.value);
+      gameState.allData.push({ question: 'motivation', response: gameState.motivation });
+      nextScreen();
+    }
+
+    function startRound() {
+      gameState.currentRoll = 1;
+      gameState.diceRolled = false;
+      gameState.currentScreen = 'dice_roll';
+      render();
+    }
+
+    function nextRoll() {
+      const diceOutcomes = outcomes[gameState.condition]['round' + gameState.currentRound];
+      if (gameState.currentRoll < diceOutcomes.length) {
+        gameState.currentRoll++;
+        gameState.diceRolled = false;
+        render();
+      } else {
+        gameState.roundScores.push({
+          player: gameState.playerScore,
+          opponent: gameState.opponentScore
+        });
+        gameState.currentScreen = 'round_end';
+        render();
+      }
+    }
+    
+    function updateScoreboard() {
+      const scoreboard = document.querySelector('.scoreboard');
+      if (scoreboard) {
+        const diceOutcomes = outcomes[gameState.condition]['round' + gameState.currentRound];
+        scoreboard.innerHTML = '<div class="round-info">Roll ' + gameState.currentRoll + ' of ' + diceOutcomes.length + '</div>' +
+          '<div class="score-row">' +
+          '<div><span class="score-label">You:</span> ' + gameState.playerScore + '</div>' +
+          '<div><span class="score-label">Player B:</span> ' + gameState.opponentScore + '</div>' +
+          '</div>' +
+          '<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #ddd;">' +
+          '<p style="margin: 5px 0; text-align: center;"><strong>Your numbers:</strong> ' + gameState.playerNumbers.join(', ') + '</p>' +
+          '<p style="margin: 5px 0; text-align: center;"><strong>Player B\'s numbers:</strong> ' + gameState.opponentNumbers.join(', ') + '</p>' +
+          '</div>';
+      }
+    }
+
+    function nextRoundOrWarning() {
+      gameState.playerScore = 0;
+      gameState.opponentScore = 0;
+      
+      if (gameState.currentRound < 3) {
+        gameState.currentRound++;
+        
+        if (gameState.condition === 'victimhood' && gameState.currentRound === 2) {
+          gameState.playerNumbers = [2, 4];
+          gameState.opponentNumbers = [1, 3, 5, 6];
+          gameState.currentScreen = 'victimhood_warning';
+        } else if (gameState.condition === 'victimhood' && gameState.currentRound === 3) {
+          gameState.playerNumbers = [2];
+          gameState.opponentNumbers = [1, 3, 4, 5, 6];
+          gameState.currentScreen = 'victimhood_warning';
+        } else {
+          startRound();
+          return;
+        }
+        render();
+      } else {
+        gameState.currentScreen = 'final_results';
+        render();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
